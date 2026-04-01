@@ -1,0 +1,5 @@
+outputs/
+temp_clips/
+__pycache__/
+*.pyc
+.env

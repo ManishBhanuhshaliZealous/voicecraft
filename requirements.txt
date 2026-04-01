@@ -1,0 +1,4 @@
+gunicorn==23.0.0
+flask==3.1.0
+edge-tts==6.1.18
+pydub==0.25.1
