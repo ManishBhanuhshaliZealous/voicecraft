@@ -553,7 +553,7 @@ Prologue: Welcome to our product demo. Let's get started.
             <label class="field-label">Language</label>
             <select id="languageSelect" onchange="filterVoices()">
                 {% for lang in voices.keys() %}
-                <option value="{{ lang }}" {% if lang == "English (US)" %}selected{% endif %}>{{ lang }}</option>
+                <option value="{{ lang }}" {% if lang == "English" %}selected{% endif %}>{{ lang }}</option>
                 {% endfor %}
             </select>
 
@@ -630,7 +630,7 @@ Prologue: Welcome to our product demo. Let's get started.
 <script>
     // ─── Voice data from server ───
     const VOICES = {{ voices | tojson }};
-    let selectedVoice = "en-US-GuyNeural";
+    let selectedVoice = "en-us";
     let currentJobId = null;
 
     // ─── Init ───
@@ -646,8 +646,8 @@ Prologue: Welcome to our product demo. Let's get started.
             <div class="voice-option ${v.id === selectedVoice ? 'selected' : ''}"
                  onclick="selectVoice('${v.id}', this)"
                  data-voice="${v.id}">
-                <div class="v-name">${v.gender === 'Male' ? '♂' : '♀'} ${v.name}</div>
-                <div class="v-meta">${v.tag} · ${v.gender}</div>
+                <div class="v-name">🔊 ${v.name}</div>
+                <div class="v-meta">${v.tag}</div>
             </div>
         `).join('');
 
