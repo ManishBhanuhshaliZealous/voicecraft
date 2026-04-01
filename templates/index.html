@@ -4,428 +4,118 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VoiceCraft — Free AI Voiceover Generator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --bg:#0a0a0f;--surface:#12121a;--surface-2:#1a1a26;--surface-3:#22222f;
+            --border:#2a2a3a;--border-hover:#3a3a4f;--text:#e8e8f0;--text-dim:#8888a0;
+            --text-muted:#55556a;--accent:#6c5ce7;--accent-glow:rgba(108,92,231,0.3);
+            --green:#00d2a0;--green-glow:rgba(0,210,160,0.2);--red:#e74c3c;
+            --radius:12px;--radius-sm:8px;
+        }
+        body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        body::before{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
 
-        :root {
-            --bg: #0a0a0f;
-            --surface: #12121a;
-            --surface-2: #1a1a26;
-            --surface-3: #22222f;
-            --border: #2a2a3a;
-            --border-hover: #3a3a4f;
-            --text: #e8e8f0;
-            --text-dim: #8888a0;
-            --text-muted: #55556a;
-            --accent: #6c5ce7;
-            --accent-glow: rgba(108, 92, 231, 0.3);
-            --green: #00d2a0;
-            --green-glow: rgba(0, 210, 160, 0.2);
-            --orange: #f39c12;
-            --red: #e74c3c;
-            --radius: 12px;
-            --radius-sm: 8px;
-        }
+        .header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem}
+        .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+        .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem;letter-spacing:-0.5px}
+        .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--green));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+        .badge{background:var(--surface-2);border:1px solid var(--border);color:var(--green);font-size:0.7rem;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:0.5px}
 
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+        .main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:1fr 360px;gap:1.5rem;min-height:calc(100vh - 64px)}
+        @media(max-width:900px){.main{grid-template-columns:1fr}}
 
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-            pointer-events: none;
-            z-index: 0;
-        }
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+        .card-title{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+        .card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 
-        .header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(10, 10, 15, 0.85);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-            padding: 0 2rem;
-        }
-        .header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 64px;
-        }
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 1.2rem;
-            letter-spacing: -0.5px;
-        }
-        .logo-icon {
-            width: 32px;
-            height: 32px;
-            background: linear-gradient(135deg, var(--accent), var(--green));
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-        .badge {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--green);
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 3px 8px;
-            border-radius: 20px;
-            letter-spacing: 0.5px;
-        }
+        .transcript-area{width:100%;min-height:400px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.85rem;line-height:1.7;padding:1.25rem;resize:vertical;transition:border-color .2s}
+        .transcript-area:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+        .transcript-area::placeholder{color:var(--text-muted)}
 
-        .main {
-            position: relative;
-            z-index: 1;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-            display: grid;
-            grid-template-columns: 1fr 360px;
-            gap: 1.5rem;
-            min-height: calc(100vh - 64px);
-        }
+        .sidebar{display:flex;flex-direction:column;gap:1.25rem}
 
-        @media (max-width: 900px) {
-            .main { grid-template-columns: 1fr; }
-        }
+        .voice-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-height:280px;overflow-y:auto;padding-right:4px}
+        .voice-grid::-webkit-scrollbar{width:4px}
+        .voice-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+        .voice-option{background:var(--surface-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;cursor:pointer;transition:all .15s;text-align:center}
+        .voice-option:hover{border-color:var(--border-hover);background:var(--surface-3)}
+        .voice-option.selected{border-color:var(--accent);background:rgba(108,92,231,0.1)}
+        .voice-option .v-flag{font-size:1.1rem}
+        .voice-option .v-name{font-size:.72rem;font-weight:600;margin-top:3px}
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.5rem;
-        }
-        .card-title {
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--text-dim);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .card-title .dot {
-            width: 6px; height: 6px;
-            border-radius: 50%;
-            background: var(--accent);
-        }
+        .speed-row{display:flex;align-items:center;gap:12px}
+        input[type="range"]{flex:1;width:100%;height:4px;background:var(--border);border-radius:4px;outline:none;appearance:none;-webkit-appearance:none}
+        input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--accent);border-radius:50%;cursor:pointer;border:none}
+        .speed-value{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--text-dim)}
 
-        .transcript-area {
-            width: 100%;
-            min-height: 400px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            color: var(--text);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            line-height: 1.7;
-            padding: 1.25rem;
-            resize: vertical;
-            transition: border-color 0.2s;
-        }
-        .transcript-area:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-        }
-        .transcript-area::placeholder { color: var(--text-muted); }
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.9rem;border:none;border-radius:var(--radius-sm);padding:.75rem 1.5rem;cursor:pointer;transition:all .2s;width:100%}
+        .btn-primary{background:linear-gradient(135deg,var(--accent),#8b5cf6);color:white;box-shadow:0 4px 20px var(--accent-glow)}
+        .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 30px var(--accent-glow)}
+        .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+        .btn-success{background:linear-gradient(135deg,var(--green),#00b894);color:#0a0a0f;font-weight:700;box-shadow:0 4px 20px var(--green-glow)}
+        .btn-success:hover{transform:translateY(-1px)}
 
-        .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+        .progress-container{display:none}
+        .progress-container.active{display:block}
+        .progress-bar-bg{width:100%;height:6px;background:var(--surface-3);border-radius:6px;overflow:hidden;margin:.75rem 0}
+        .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:6px;transition:width .3s ease;width:0%}
+        .progress-text{font-size:.8rem;color:var(--text-dim)}
+        .progress-percent{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--accent);float:right}
 
-        label.field-label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-dim);
-            margin-bottom: 0.5rem;
-        }
+        .result-panel{display:none}
+        .result-panel.active{display:block}
+        .result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:1rem 0}
+        .stat{background:var(--surface-2);border-radius:var(--radius-sm);padding:10px;text-align:center}
+        .stat-value{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--green)}
+        .stat-label{font-size:.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
 
-        select {
-            width: 100%;
-            appearance: none;
-            -webkit-appearance: none;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.9rem;
-            padding: 0.65rem 1rem;
-            cursor: pointer;
-            transition: border-color 0.2s;
-        }
-        select:focus { outline: none; border-color: var(--accent); }
-        select:hover { border-color: var(--border-hover); }
+        audio{width:100%;margin:.75rem 0;border-radius:var(--radius-sm)}
 
-        .voice-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            max-height: 220px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-        .voice-grid::-webkit-scrollbar { width: 4px; }
-        .voice-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .format-guide{margin-top:1rem;padding:1rem;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.78rem;line-height:1.6;color:var(--text-dim)}
+        .format-guide code{font-family:'JetBrains Mono',monospace;background:var(--surface-3);padding:2px 6px;border-radius:4px;font-size:.72rem;color:var(--green)}
+        .format-guide strong{color:var(--text)}
 
-        .voice-option {
-            background: var(--surface-2);
-            border: 1.5px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 8px 10px;
-            cursor: pointer;
-            transition: all 0.15s;
-            text-align: left;
-        }
-        .voice-option:hover {
-            border-color: var(--border-hover);
-            background: var(--surface-3);
-        }
-        .voice-option.selected {
-            border-color: var(--accent);
-            background: rgba(108, 92, 231, 0.1);
-        }
-        .voice-option .v-name { font-size: 0.8rem; font-weight: 600; }
-        .voice-option .v-meta { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+        .btn-preview{background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);padding:6px 14px;font-size:.78rem;border-radius:var(--radius-sm);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .15s;white-space:nowrap;width:100%}
+        .btn-preview:hover{border-color:var(--accent);color:var(--text)}
 
-        .speed-row { display: flex; align-items: center; gap: 12px; }
-        input[type="range"] {
-            flex: 1; width: 100%; height: 4px;
-            background: var(--border); border-radius: 4px;
-            outline: none; appearance: none; -webkit-appearance: none;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 16px; height: 16px;
-            background: var(--accent);
-            border-radius: 50%;
-            cursor: pointer; border: none;
-        }
-        .speed-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            min-width: 40px;
-            text-align: right;
-        }
+        .templates-row{display:flex;gap:6px;margin-top:.75rem;flex-wrap:wrap}
+        .template-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.72rem;color:var(--text-dim);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+        .template-chip:hover{border-color:var(--accent);color:var(--text)}
 
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 600;
-            font-size: 0.9rem;
-            border: none;
-            border-radius: var(--radius-sm);
-            padding: 0.75rem 1.5rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            width: 100%;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent), #8b5cf6);
-            color: white;
-            box-shadow: 0 4px 20px var(--accent-glow);
-        }
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 30px var(--accent-glow);
-        }
-        .btn-primary:disabled {
-            opacity: 0.5; cursor: not-allowed; transform: none;
-        }
-        .btn-success {
-            background: linear-gradient(135deg, var(--green), #00b894);
-            color: #0a0a0f;
-            font-weight: 700;
-            box-shadow: 0 4px 20px var(--green-glow);
-        }
-        .btn-success:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 30px var(--green-glow);
-        }
+        .error-msg{background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.3);color:var(--red);padding:.75rem 1rem;border-radius:var(--radius-sm);font-size:.85rem;display:none;margin-bottom:.75rem}
+        .error-msg.active{display:block}
 
-        .progress-container { display: none; }
-        .progress-container.active { display: block; }
-        .progress-bar-bg {
-            width: 100%; height: 6px;
-            background: var(--surface-3);
-            border-radius: 6px; overflow: hidden;
-            margin: 0.75rem 0;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent), var(--green));
-            border-radius: 6px;
-            transition: width 0.3s ease;
-            width: 0%;
-        }
-        .progress-text { font-size: 0.8rem; color: var(--text-dim); }
-        .progress-percent {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem; color: var(--accent); float: right;
-        }
-
-        .result-panel { display: none; }
-        .result-panel.active { display: block; }
-        .result-stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 8px; margin: 1rem 0;
-        }
-        .stat {
-            background: var(--surface-2);
-            border-radius: var(--radius-sm);
-            padding: 10px; text-align: center;
-        }
-        .stat-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.1rem; font-weight: 700; color: var(--green);
-        }
-        .stat-label {
-            font-size: 0.65rem; color: var(--text-muted);
-            text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;
-        }
-
-        audio {
-            width: 100%; margin: 0.75rem 0;
-            border-radius: var(--radius-sm);
-        }
-
-        .format-guide {
-            margin-top: 1rem; padding: 1rem;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            font-size: 0.78rem; line-height: 1.6; color: var(--text-dim);
-        }
-        .format-guide code {
-            font-family: 'JetBrains Mono', monospace;
-            background: var(--surface-3);
-            padding: 2px 6px; border-radius: 4px;
-            font-size: 0.72rem; color: var(--green);
-        }
-        .format-guide strong { color: var(--text); }
-
-        .btn-preview {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            color: var(--text-dim);
-            padding: 6px 14px; font-size: 0.78rem;
-            border-radius: var(--radius-sm);
-            cursor: pointer; font-family: 'DM Sans', sans-serif;
-            font-weight: 500; transition: all 0.15s; white-space: nowrap;
-        }
-        .btn-preview:hover { border-color: var(--accent); color: var(--text); }
-
-        .templates-row {
-            display: flex; gap: 6px;
-            margin-top: 0.75rem; flex-wrap: wrap;
-        }
-        .template-chip {
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 5px 12px; font-size: 0.72rem;
-            color: var(--text-dim); cursor: pointer;
-            transition: all 0.15s; font-family: 'DM Sans', sans-serif;
-        }
-        .template-chip:hover { border-color: var(--accent); color: var(--text); }
-
-        .error-msg {
-            background: rgba(231, 76, 60, 0.1);
-            border: 1px solid rgba(231, 76, 60, 0.3);
-            color: var(--red);
-            padding: 0.75rem 1rem;
-            border-radius: var(--radius-sm);
-            font-size: 0.85rem;
-            display: none;
-            margin-bottom: 0.75rem;
-        }
-        .error-msg.active { display: block; }
-
-        .selected-voice-label {
-            margin-top: 0.5rem;
-            font-size: 0.75rem;
-            color: var(--green);
-            text-align: center;
-        }
-
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-in { animation: fadeUp 0.4s ease both; }
-
-        .footer {
-            text-align: center; padding: 2rem;
-            color: var(--text-muted); font-size: 0.75rem;
-        }
+        .footer{text-align:center;padding:2rem;color:var(--text-muted);font-size:.75rem}
     </style>
 </head>
 <body>
 
 <header class="header">
     <div class="header-inner">
-        <div class="logo">
-            <div class="logo-icon">🎙</div>
-            <span>VoiceCraft</span>
-        </div>
+        <div class="logo"><div class="logo-icon">🎙</div><span>VoiceCraft</span></div>
         <span class="badge">100% FREE • NO API KEY</span>
     </div>
 </header>
 
 <div class="main">
-
-    <!-- Left: Transcript -->
     <div>
-        <div class="card animate-in">
+        <div class="card">
             <div class="card-title"><span class="dot"></span>Transcript</div>
-            <textarea
-                id="transcript"
-                class="transcript-area"
-                placeholder="Paste your timestamped transcript here...
+            <textarea id="transcript" class="transcript-area" placeholder="Paste your timestamped transcript here...
 
 Example:
-Prologue: Welcome to our product demo. Let's get started.
+Prologue: Welcome to our product demo.
 
-[00:00 – 00:10] This is the first section of the voiceover.
+[00:00 – 00:10] This is the first section.
 [00:10 – 00:25] Here we explain the next feature.
-[00:25 – 00:40] And this is the final segment."
-            ></textarea>
-
+[00:25 – 00:40] And this is the final segment."></textarea>
             <div class="templates-row">
                 <span class="template-chip" onclick="loadSample('tutorial')">📖 Tutorial sample</span>
-                <span class="template-chip" onclick="loadSample('product')">🚀 Product demo sample</span>
-                <span class="template-chip" onclick="document.getElementById('transcript').value = '';">✕ Clear</span>
+                <span class="template-chip" onclick="loadSample('product')">🚀 Product demo</span>
+                <span class="template-chip" onclick="document.getElementById('transcript').value=''">✕ Clear</span>
             </div>
-
             <div class="format-guide">
                 <strong>Supported formats:</strong><br>
                 <code>Prologue: Your intro text</code> — optional intro before timestamps<br>
@@ -436,293 +126,196 @@ Prologue: Welcome to our product demo. Let's get started.
         </div>
     </div>
 
-    <!-- Right: Controls -->
     <div class="sidebar">
-
-        <!-- Voice Selection -->
-        <div class="card animate-in" style="animation-delay:0.1s">
+        <div class="card">
             <div class="card-title"><span class="dot"></span>Voice</div>
-
-            <label class="field-label">Language</label>
-            <select id="languageSelect" onchange="filterVoices()">
-                {% for lang in voices.keys() %}
-                <option value="{{ lang }}" {% if lang == "English" %}selected{% endif %}>{{ lang }}</option>
-                {% endfor %}
-            </select>
-
-            <div class="voice-grid" id="voiceGrid" style="margin-top: 0.75rem;"></div>
-
-            <div class="selected-voice-label" id="selectedVoiceLabel">Selected: US English</div>
-
-            <div style="margin-top: 0.75rem;">
-                <button class="btn-preview" onclick="previewVoice()" id="previewBtn">▶ Preview voice</button>
-                <audio id="previewAudio" style="display:none; width:100%; margin-top:0.5rem;"></audio>
-            </div>
+            <div class="voice-grid" id="voiceGrid"></div>
+            <button class="btn-preview" onclick="previewVoice()" id="previewBtn" style="margin-top:.75rem">▶ Preview voice</button>
+            <audio id="previewAudio" style="display:none;width:100%;margin-top:.5rem"></audio>
         </div>
 
-        <!-- Speed -->
-        <div class="card animate-in" style="animation-delay:0.15s">
+        <div class="card">
             <div class="card-title"><span class="dot"></span>Speed</div>
             <div class="speed-row">
-                <span style="font-size:0.7rem;color:var(--text-muted)">Slow</span>
-                <input type="range" id="speedSlider" min="-20" max="20" value="-5" oninput="updateSpeed()">
-                <span style="font-size:0.7rem;color:var(--text-muted)">Fast</span>
+                <span style="font-size:.7rem;color:var(--text-muted)">Slow</span>
+                <input type="range" id="speedSlider" min="-20" max="20" value="0" oninput="updateSpeed()">
+                <span style="font-size:.7rem;color:var(--text-muted)">Fast</span>
             </div>
-            <div class="speed-value" id="speedDisplay" style="text-align:center;margin-top:4px;">-5%</div>
+            <div class="speed-value" id="speedDisplay" style="text-align:center;margin-top:4px">0%</div>
         </div>
 
-        <!-- Generate -->
-        <div class="card animate-in" style="animation-delay:0.2s">
+        <div class="card">
             <div id="errorMsg" class="error-msg"></div>
-
-            <button class="btn btn-primary" id="generateBtn" onclick="startGeneration()">
-                🎙 Generate Voiceover
-            </button>
-
+            <button class="btn btn-primary" id="generateBtn" onclick="startGeneration()">🎙 Generate Voiceover</button>
             <div class="progress-container" id="progressContainer">
-                <div style="margin-top:1rem;">
-                    <span class="progress-text" id="progressMsg">Starting...</span>
-                    <span class="progress-percent" id="progressPercent">0%</span>
-                </div>
-                <div class="progress-bar-bg">
-                    <div class="progress-bar-fill" id="progressBar"></div>
-                </div>
+                <div style="margin-top:1rem"><span class="progress-text" id="progressMsg">Starting...</span><span class="progress-percent" id="progressPercent">0%</span></div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
             </div>
-
             <div class="result-panel" id="resultPanel">
                 <div class="result-stats">
-                    <div class="stat">
-                        <div class="stat-value" id="resDuration">-</div>
-                        <div class="stat-label">Duration</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value" id="resSegments">-</div>
-                        <div class="stat-label">Segments</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value" id="resSize">-</div>
-                        <div class="stat-label">Size (MB)</div>
-                    </div>
+                    <div class="stat"><div class="stat-value" id="resDuration">-</div><div class="stat-label">Duration</div></div>
+                    <div class="stat"><div class="stat-value" id="resSegments">-</div><div class="stat-label">Segments</div></div>
+                    <div class="stat"><div class="stat-value" id="resSize">-</div><div class="stat-label">Size (MB)</div></div>
                 </div>
-                <audio id="resultAudio" controls style="width:100%;margin:0.5rem 0;"></audio>
-                <button class="btn btn-success" id="downloadBtn">
-                    ⬇ Download MP3
-                </button>
+                <audio id="resultAudio" controls style="width:100%;margin:.5rem 0"></audio>
+                <button class="btn btn-success" id="downloadBtn">⬇ Download MP3</button>
             </div>
         </div>
     </div>
 </div>
 
-<footer class="footer">
-    VoiceCraft — Free AI voiceover generator. No API key. No sign-up. No cost.
-</footer>
+<footer class="footer">VoiceCraft — Free AI voiceover generator. No API key. No sign-up. No cost.</footer>
 
 <script>
-    // ─── Voice data from server ───
-    const VOICES = {{ voices | tojson }};
-    let selectedVoice = "en-us";
-    let selectedVoiceName = "US English";
-    let currentJobId = null;
+var VOICES = {{ voices | tojson }};
+var selectedVoice = "en";
+var currentJobId = null;
+var pollRetries = 0;
 
-    // ─── Init ───
-    filterVoices();
+// Build voice grid
+(function() {
+    var grid = document.getElementById("voiceGrid");
+    var html = "";
+    for (var i = 0; i < VOICES.length; i++) {
+        var v = VOICES[i];
+        var sel = v.id === selectedVoice ? " selected" : "";
+        html += '<div class="voice-option' + sel + '" onclick="selectVoice(\'' + v.id + '\', this)">';
+        html += '<div class="v-flag">' + v.flag + '</div>';
+        html += '<div class="v-name">' + v.name + '</div>';
+        html += '</div>';
+    }
+    grid.innerHTML = html;
+})();
 
-    // ─── Voice grid ───
-    function filterVoices() {
-        const lang = document.getElementById("languageSelect").value;
-        const grid = document.getElementById("voiceGrid");
-        const voices = VOICES[lang] || [];
+function selectVoice(id, el) {
+    selectedVoice = id;
+    var all = document.querySelectorAll(".voice-option");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+    if (el) el.classList.add("selected");
+}
 
-        grid.innerHTML = voices.map(v => `
-            <div class="voice-option ${v.id === selectedVoice ? 'selected' : ''}"
-                 onclick="selectVoice('${v.id}', '${v.name}', this)"
-                 data-voice="${v.id}">
-                <div class="v-name">🔊 ${v.name}</div>
-                <div class="v-meta">${v.tag}</div>
-            </div>
-        `).join('');
+function updateSpeed() {
+    var val = document.getElementById("speedSlider").value;
+    var sign = val >= 0 ? "+" : "";
+    document.getElementById("speedDisplay").textContent = sign + val + "%";
+}
 
-        // Auto-select first voice if current selection is not in this language
-        if (!voices.find(v => v.id === selectedVoice) && voices.length) {
-            const firstEl = grid.querySelector('.voice-option');
-            selectVoice(voices[0].id, voices[0].name, firstEl);
+function previewVoice() {
+    var btn = document.getElementById("previewBtn");
+    btn.textContent = "⏳ Loading...";
+    btn.disabled = true;
+    var speed = document.getElementById("speedSlider").value;
+    var sign = speed >= 0 ? "+" : "";
+
+    fetch("/api/preview", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({voice: selectedVoice, rate: sign + speed + "%"})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.file) {
+            var audio = document.getElementById("previewAudio");
+            audio.src = "/api/download/" + data.file;
+            audio.style.display = "block";
+            audio.play();
         }
-    }
+    })
+    .catch(function(e) { console.error(e); })
+    .finally(function() {
+        btn.textContent = "▶ Preview voice";
+        btn.disabled = false;
+    });
+}
 
-    function selectVoice(id, name, el) {
-        selectedVoice = id;
-        selectedVoiceName = name;
-        document.querySelectorAll('.voice-option').forEach(e => e.classList.remove('selected'));
-        if (el) el.classList.add('selected');
-        document.getElementById("selectedVoiceLabel").textContent = "Selected: " + name;
-    }
+function startGeneration() {
+    var transcript = document.getElementById("transcript").value.trim();
+    if (!transcript) { showError("Please paste your transcript first."); return; }
 
-    // ─── Speed ───
-    function updateSpeed() {
-        const val = document.getElementById("speedSlider").value;
-        const sign = val >= 0 ? '+' : '';
-        document.getElementById("speedDisplay").textContent = sign + val + '%';
-    }
+    var speed = document.getElementById("speedSlider").value;
+    var sign = speed >= 0 ? "+" : "";
 
-    // ─── Preview ───
-    async function previewVoice() {
-        const btn = document.getElementById("previewBtn");
-        btn.textContent = "⏳ Loading...";
-        btn.disabled = true;
+    hideError();
+    pollRetries = 0;
+    document.getElementById("generateBtn").disabled = true;
+    document.getElementById("generateBtn").textContent = "⏳ Starting...";
+    document.getElementById("progressContainer").classList.add("active");
+    document.getElementById("resultPanel").classList.remove("active");
 
-        try {
-            const speed = document.getElementById("speedSlider").value;
-            const sign = speed >= 0 ? '+' : '';
-            const res = await fetch("/api/preview", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    voice: selectedVoice,
-                    rate: sign + speed + '%'
-                })
-            });
-            const data = await res.json();
-            if (data.file) {
-                const audio = document.getElementById("previewAudio");
-                audio.src = '/api/download/' + data.file;
-                audio.style.display = "block";
-                audio.play();
-            }
-        } catch (e) {
-            console.error("Preview error:", e);
-        } finally {
-            btn.textContent = "▶ Preview voice";
-            btn.disabled = false;
-        }
-    }
+    fetch("/api/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({transcript: transcript, voice: selectedVoice, rate: sign + speed + "%"})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.error) { showError(data.error); resetButton(); return; }
+        currentJobId = data.job_id;
+        var count = data.segments_found || "?";
+        document.getElementById("generateBtn").textContent = "🎙 Generating (" + count + " segments)...";
+        setTimeout(pollStatus, 1000);
+    })
+    .catch(function(e) { showError("Failed to connect. Please try again."); resetButton(); });
+}
 
-    // ─── Generate ───
-    async function startGeneration() {
-        const transcript = document.getElementById("transcript").value.trim();
-        if (!transcript) {
-            showError("Please paste your transcript first.");
-            return;
-        }
+function pollStatus() {
+    if (!currentJobId) return;
 
-        const speed = document.getElementById("speedSlider").value;
-        const sign = speed >= 0 ? '+' : '';
+    fetch("/api/status/" + currentJobId)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var progress = data.progress || 0;
+        var message = data.message || "Processing...";
+        var status = data.status || "waiting";
 
-        hideError();
-        document.getElementById("generateBtn").disabled = true;
-        document.getElementById("generateBtn").textContent = "⏳ Starting...";
-        document.getElementById("progressContainer").classList.add("active");
-        document.getElementById("resultPanel").classList.remove("active");
+        document.getElementById("progressBar").style.width = progress + "%";
+        document.getElementById("progressPercent").textContent = progress + "%";
+        document.getElementById("progressMsg").textContent = message;
 
-        try {
-            const res = await fetch("/api/generate", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    transcript: transcript,
-                    voice: selectedVoice,
-                    rate: sign + speed + '%'
-                })
-            });
+        if (status === "done") { showResult(data); return; }
+        if (status === "error") { showError(message); resetButton(); return; }
 
-            const data = await res.json();
-            if (data.error) {
-                showError(data.error);
-                resetButton();
-                return;
-            }
+        setTimeout(pollStatus, 1000);
+    })
+    .catch(function(e) {
+        pollRetries++;
+        if (pollRetries < 30) { setTimeout(pollStatus, 2000); }
+        else { showError("Connection lost. Please try again."); resetButton(); }
+    });
+}
 
-            currentJobId = data.job_id;
-            var segCount = data.segments_found || '?';
-            document.getElementById("generateBtn").textContent = "🎙 Generating (" + segCount + " segments)...";
-            pollStatus();
+function showResult(data) {
+    document.getElementById("progressContainer").classList.remove("active");
+    document.getElementById("resultPanel").classList.add("active");
+    document.getElementById("resDuration").textContent = data.duration || "-";
+    document.getElementById("resSegments").textContent = data.segments_count || "-";
+    document.getElementById("resSize").textContent = data.size_mb || "-";
+    var audio = document.getElementById("resultAudio");
+    audio.src = "/api/download/" + data.file;
+    document.getElementById("downloadBtn").onclick = function() {
+        window.location.href = "/api/download/" + data.file;
+    };
+    resetButton();
+}
 
-        } catch (e) {
-            showError("Failed to connect to server. Please try again.");
-            resetButton();
-        }
-    }
+function showError(msg) {
+    var el = document.getElementById("errorMsg");
+    el.textContent = msg || "An error occurred.";
+    el.classList.add("active");
+}
+function hideError() { document.getElementById("errorMsg").classList.remove("active"); }
+function resetButton() {
+    document.getElementById("generateBtn").disabled = false;
+    document.getElementById("generateBtn").textContent = "🎙 Generate Voiceover";
+}
 
-    async function pollStatus() {
-        if (!currentJobId) return;
-
-        try {
-            const res = await fetch("/api/status/" + currentJobId);
-            const data = await res.json();
-
-            if (data.error) {
-                showError(data.error);
-                resetButton();
-                return;
-            }
-
-            var progress = data.progress || 0;
-            var message = data.message || "Processing...";
-
-            document.getElementById("progressBar").style.width = progress + '%';
-            document.getElementById("progressPercent").textContent = progress + '%';
-            document.getElementById("progressMsg").textContent = message;
-
-            if (data.status === "done") {
-                showResult(data);
-                return;
-            }
-
-            if (data.status === "error") {
-                showError(message);
-                resetButton();
-                return;
-            }
-
-            setTimeout(pollStatus, 1000);
-
-        } catch (e) {
-            setTimeout(pollStatus, 2000);
-        }
-    }
-
-    function showResult(data) {
-        document.getElementById("progressContainer").classList.remove("active");
-        document.getElementById("resultPanel").classList.add("active");
-
-        document.getElementById("resDuration").textContent = data.duration || "-";
-        document.getElementById("resSegments").textContent = data.segments_count || "-";
-        document.getElementById("resSize").textContent = data.size_mb || "-";
-
-        var audio = document.getElementById("resultAudio");
-        audio.src = '/api/download/' + data.file;
-
-        document.getElementById("downloadBtn").onclick = function() {
-            window.location.href = '/api/download/' + data.file;
-        };
-
-        resetButton();
-    }
-
-    // ─── Helpers ───
-    function showError(msg) {
-        var el = document.getElementById("errorMsg");
-        el.textContent = msg || "An error occurred.";
-        el.classList.add("active");
-    }
-    function hideError() {
-        document.getElementById("errorMsg").classList.remove("active");
-    }
-    function resetButton() {
-        document.getElementById("generateBtn").disabled = false;
-        document.getElementById("generateBtn").textContent = "🎙 Generate Voiceover";
-    }
-
-    // ─── Sample templates ───
-    function loadSample(type) {
-        var samples = {
-            tutorial: 'Prologue: Welcome to our application walkthrough. In this video, we\'ll guide you through every step of the setup process.\n\n[00:00 – 00:08] First, open the application and select your preferred language from the dropdown menu.\n\n[00:08 – 00:20] Next, enter your credentials on the login screen. You can use your email and password, or sign in with your Microsoft account for faster access.\n\n[00:20 – 00:35] Once logged in, you\'ll see the main dashboard. Here you can monitor your recent activity, view notifications, and access all system modules.\n\n[00:35 – 00:50] To create a new project, click the New Project button and fill in the required details including project name, duration, and budget.\n\n[00:50 – 01:05] Finally, review your settings and click Save to complete the setup. Your project is now ready to use.',
-
-            product: 'Prologue: Introducing SmartFlow, the intelligent workflow automation platform built for modern teams.\n\n[00:00 – 00:12] SmartFlow connects all your tools in one place. No more switching between apps or losing track of tasks.\n\n[00:12 – 00:25] Set up automated workflows in minutes. Simply drag and drop actions, set your triggers, and let SmartFlow handle the rest.\n\n[00:25 – 00:40] Real-time analytics give you full visibility into your team\'s performance. Track completion rates, identify bottlenecks, and optimize your processes.\n\n[00:40 – 00:55] Collaborate seamlessly with built-in comments, file sharing, and role-based permissions that keep everyone on the same page.\n\n[00:55 – 01:10] Get started today with our free plan. No credit card required. SmartFlow, work smarter, not harder.'
-        };
-
-        document.getElementById("transcript").value = samples[type] || '';
-    }
+function loadSample(type) {
+    var s = {
+        tutorial: 'Prologue: Welcome to our application walkthrough.\n\n[00:00 - 00:08] First, open the application and select your preferred language.\n\n[00:08 - 00:20] Next, enter your credentials on the login screen.\n\n[00:20 - 00:35] Once logged in, you will see the main dashboard with all your modules.\n\n[00:35 - 00:50] To create a new project, click the New Project button and fill in the details.\n\n[00:50 - 01:05] Finally, review your settings and click Save. Your project is now ready.',
+        product: 'Prologue: Introducing SmartFlow, the workflow automation platform.\n\n[00:00 - 00:12] SmartFlow connects all your tools in one place.\n\n[00:12 - 00:25] Set up automated workflows in minutes with drag and drop.\n\n[00:25 - 00:40] Real-time analytics give you full visibility into performance.\n\n[00:40 - 00:55] Collaborate with built-in comments and role-based permissions.\n\n[00:55 - 01:10] Get started today with our free plan. No credit card required.'
+    };
+    document.getElementById("transcript").value = s[type] || "";
+}
 </script>
-
 </body>
 </html>

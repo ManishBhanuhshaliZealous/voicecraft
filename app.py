@@ -1,7 +1,7 @@
 """
 VoiceCraft — Free AI Voiceover Generator
 =========================================
-Engine: gTTS (Google Text-to-Speech) — works from any cloud server.
+Engine: gTTS (Google Text-to-Speech)
 No API key needed.
 """
 
@@ -22,10 +22,6 @@ from flask import (
 from gtts import gTTS
 from pydub import AudioSegment
 
-# ============================================================
-# APP SETUP
-# ============================================================
-
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
@@ -40,77 +36,38 @@ CLEANUP_AGE_SECONDS = 3600
 
 
 # ============================================================
-# VOICE CATALOG — gTTS accents via TLD
+# VOICE LIST — one per language, flat list
 # ============================================================
 
-VOICE_CATALOG = {
-    "English": [
-        {"id": "en-us", "lang": "en", "tld": "com", "name": "US English", "gender": "", "tag": "American accent"},
-        {"id": "en-uk", "lang": "en", "tld": "co.uk", "name": "UK English", "gender": "", "tag": "British accent"},
-        {"id": "en-au", "lang": "en", "tld": "com.au", "name": "AU English", "gender": "", "tag": "Australian accent"},
-        {"id": "en-in", "lang": "en", "tld": "co.in", "name": "IN English", "gender": "", "tag": "Indian accent"},
-        {"id": "en-za", "lang": "en", "tld": "co.za", "name": "SA English", "gender": "", "tag": "South African"},
-    ],
-    "Hindi": [
-        {"id": "hi", "lang": "hi", "tld": "co.in", "name": "Hindi", "gender": "", "tag": "Standard Hindi"},
-    ],
-    "Gujarati": [
-        {"id": "gu", "lang": "gu", "tld": "co.in", "name": "Gujarati", "gender": "", "tag": "Standard Gujarati"},
-    ],
-    "Portuguese": [
-        {"id": "pt-br", "lang": "pt", "tld": "com.br", "name": "PT Brazil", "gender": "", "tag": "Brazilian accent"},
-        {"id": "pt-pt", "lang": "pt", "tld": "pt", "name": "PT Portugal", "gender": "", "tag": "European accent"},
-    ],
-    "Spanish": [
-        {"id": "es-es", "lang": "es", "tld": "es", "name": "ES Spain", "gender": "", "tag": "European Spanish"},
-        {"id": "es-mx", "lang": "es", "tld": "com.mx", "name": "ES Mexico", "gender": "", "tag": "Mexican accent"},
-    ],
-    "French": [
-        {"id": "fr-fr", "lang": "fr", "tld": "fr", "name": "FR France", "gender": "", "tag": "Standard French"},
-        {"id": "fr-ca", "lang": "fr", "tld": "ca", "name": "FR Canada", "gender": "", "tag": "Canadian French"},
-    ],
-    "German": [
-        {"id": "de", "lang": "de", "tld": "de", "name": "German", "gender": "", "tag": "Standard German"},
-    ],
-    "Arabic": [
-        {"id": "ar", "lang": "ar", "tld": "com", "name": "Arabic", "gender": "", "tag": "Standard Arabic"},
-    ],
-    "Japanese": [
-        {"id": "ja", "lang": "ja", "tld": "co.jp", "name": "Japanese", "gender": "", "tag": "Standard Japanese"},
-    ],
-    "Chinese": [
-        {"id": "zh", "lang": "zh-CN", "tld": "com", "name": "Chinese", "gender": "", "tag": "Mandarin"},
-    ],
-    "Korean": [
-        {"id": "ko", "lang": "ko", "tld": "co.kr", "name": "Korean", "gender": "", "tag": "Standard Korean"},
-    ],
-    "Tamil": [
-        {"id": "ta", "lang": "ta", "tld": "co.in", "name": "Tamil", "gender": "", "tag": "Standard Tamil"},
-    ],
-    "Telugu": [
-        {"id": "te", "lang": "te", "tld": "co.in", "name": "Telugu", "gender": "", "tag": "Standard Telugu"},
-    ],
-    "Marathi": [
-        {"id": "mr", "lang": "mr", "tld": "co.in", "name": "Marathi", "gender": "", "tag": "Standard Marathi"},
-    ],
-    "Bengali": [
-        {"id": "bn", "lang": "bn", "tld": "co.in", "name": "Bengali", "gender": "", "tag": "Standard Bengali"},
-    ],
-    "Italian": [
-        {"id": "it", "lang": "it", "tld": "it", "name": "Italian", "gender": "", "tag": "Standard Italian"},
-    ],
-    "Russian": [
-        {"id": "ru", "lang": "ru", "tld": "ru", "name": "Russian", "gender": "", "tag": "Standard Russian"},
-    ],
-    "Turkish": [
-        {"id": "tr", "lang": "tr", "tld": "com.tr", "name": "Turkish", "gender": "", "tag": "Standard Turkish"},
-    ],
-}
+VOICES = [
+    {"id": "en", "lang": "en", "name": "English", "flag": "🇺🇸"},
+    {"id": "hi", "lang": "hi", "name": "Hindi", "flag": "🇮🇳"},
+    {"id": "gu", "lang": "gu", "name": "Gujarati", "flag": "🇮🇳"},
+    {"id": "mr", "lang": "mr", "name": "Marathi", "flag": "🇮🇳"},
+    {"id": "ta", "lang": "ta", "name": "Tamil", "flag": "🇮🇳"},
+    {"id": "te", "lang": "te", "name": "Telugu", "flag": "🇮🇳"},
+    {"id": "bn", "lang": "bn", "name": "Bengali", "flag": "🇮🇳"},
+    {"id": "kn", "lang": "kn", "name": "Kannada", "flag": "🇮🇳"},
+    {"id": "ml", "lang": "ml", "name": "Malayalam", "flag": "🇮🇳"},
+    {"id": "pt", "lang": "pt", "name": "Portuguese", "flag": "🇧🇷"},
+    {"id": "es", "lang": "es", "name": "Spanish", "flag": "🇪🇸"},
+    {"id": "fr", "lang": "fr", "name": "French", "flag": "🇫🇷"},
+    {"id": "de", "lang": "de", "name": "German", "flag": "🇩🇪"},
+    {"id": "it", "lang": "it", "name": "Italian", "flag": "🇮🇹"},
+    {"id": "nl", "lang": "nl", "name": "Dutch", "flag": "🇳🇱"},
+    {"id": "ru", "lang": "ru", "name": "Russian", "flag": "🇷🇺"},
+    {"id": "ja", "lang": "ja", "name": "Japanese", "flag": "🇯🇵"},
+    {"id": "ko", "lang": "ko", "name": "Korean", "flag": "🇰🇷"},
+    {"id": "zh-CN", "lang": "zh-CN", "name": "Chinese", "flag": "🇨🇳"},
+    {"id": "ar", "lang": "ar", "name": "Arabic", "flag": "🇸🇦"},
+    {"id": "tr", "lang": "tr", "name": "Turkish", "flag": "🇹🇷"},
+    {"id": "th", "lang": "th", "name": "Thai", "flag": "🇹🇭"},
+    {"id": "vi", "lang": "vi", "name": "Vietnamese", "flag": "🇻🇳"},
+    {"id": "id", "lang": "id", "name": "Indonesian", "flag": "🇮🇩"},
+    {"id": "sw", "lang": "sw", "name": "Swahili", "flag": "🇰🇪"},
+]
 
-VOICE_LOOKUP = {}
-for lang_group, voices in VOICE_CATALOG.items():
-    for v in voices:
-        VOICE_LOOKUP[v["id"]] = {"lang": v["lang"], "tld": v["tld"]}
+VOICE_LOOKUP = {v["id"]: v["lang"] for v in VOICES}
 
 
 # ============================================================
@@ -199,10 +156,9 @@ def parse_transcript(raw_text):
 
 
 def generate_clip_gtts(text, output_path, voice_id, speed_percent):
-    voice_info = VOICE_LOOKUP.get(voice_id, {"lang": "en", "tld": "com"})
+    lang = VOICE_LOOKUP.get(voice_id, "en")
 
-    tts = gTTS(text=text, lang=voice_info["lang"], tld=voice_info["tld"], slow=False)
-
+    tts = gTTS(text=text, lang=lang, slow=False)
     buf = BytesIO()
     tts.write_to_fp(buf)
     buf.seek(0)
@@ -228,8 +184,8 @@ def generate_voiceover(job_id, segments, voice_id, speed_percent):
 
     try:
         total = len(segments)
-
         job["status"] = "generating"
+
         for i, seg in enumerate(segments):
             clip_path = os.path.join(job_temp, f"clip_{seg['id']:03d}.mp3")
             job["progress"] = int((i / total) * 60)
@@ -324,7 +280,7 @@ def cleanup_old_files():
 
 @app.route("/")
 def index():
-    return render_template("index.html", voices=VOICE_CATALOG)
+    return render_template("index.html", voices=VOICES)
 
 
 @app.route("/api/generate", methods=["POST"])
@@ -332,8 +288,8 @@ def api_generate():
     cleanup_old_files()
     data = request.get_json()
     transcript = data.get("transcript", "").strip()
-    voice_id = data.get("voice", "en-us")
-    rate_str = data.get("rate", "-5%")
+    voice_id = data.get("voice", "en")
+    rate_str = data.get("rate", "0%")
 
     if not transcript:
         return jsonify({"error": "Transcript is empty"}), 400
@@ -350,8 +306,10 @@ def api_generate():
 
     job_id = str(uuid.uuid4())[:8]
     jobs[job_id] = {
-        "status": "queued", "progress": 0,
-        "message": "Starting...", "created": datetime.now().isoformat(),
+        "status": "generating",
+        "progress": 0,
+        "message": "Starting...",
+        "created": datetime.now().isoformat(),
     }
 
     thread = threading.Thread(
@@ -364,7 +322,6 @@ def api_generate():
     return jsonify({
         "job_id": job_id,
         "segments_found": len(segments),
-        "has_prologue": any(s.get("is_prologue") for s in segments),
     })
 
 
@@ -372,7 +329,7 @@ def api_generate():
 def api_status(job_id):
     job = jobs.get(job_id)
     if not job:
-        return jsonify({"error": "Job not found"}), 404
+        return jsonify({"status": "waiting", "progress": 0, "message": "Initializing..."}), 200
     return jsonify(job)
 
 
@@ -380,15 +337,15 @@ def api_status(job_id):
 def api_download(filename):
     filepath = os.path.join(OUTPUT_DIR, filename)
     if not os.path.exists(filepath):
-        return jsonify({"error": "File not found"}), 404
+        return jsonify({"error": "File not found or expired"}), 404
     return send_file(filepath, as_attachment=True, download_name="voiceover.mp3")
 
 
 @app.route("/api/preview", methods=["POST"])
 def api_preview():
     data = request.get_json()
-    voice_id = data.get("voice", "en-us")
-    rate_str = data.get("rate", "-5%")
+    voice_id = data.get("voice", "en")
+    rate_str = data.get("rate", "0%")
     text = "Welcome to VoiceCraft. This is a preview of your selected voice."
 
     speed_percent = 0
@@ -400,13 +357,7 @@ def api_preview():
     preview_id = f"preview_{uuid.uuid4().hex[:6]}"
     preview_path = os.path.join(OUTPUT_DIR, f"{preview_id}.mp3")
     generate_clip_gtts(text, preview_path, voice_id, speed_percent)
-
     return jsonify({"file": f"{preview_id}.mp3"})
-
-
-@app.route("/api/voices")
-def api_voices():
-    return jsonify(VOICE_CATALOG)
 
 
 if __name__ == "__main__":
